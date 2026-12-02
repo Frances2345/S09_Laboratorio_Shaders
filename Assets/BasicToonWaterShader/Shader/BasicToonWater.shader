@@ -23,166 +23,238 @@ Shader "Custom/BasicToonWaterShader"
         _FoamSmoothness ("Foam Smoothness", Range(0, 0.5)) = 0.1
         _FoamEdgeSize ("Foam Edge Size", Range(0, 1)) = 0.2
     }
+
     SubShader
     {
-        Tags {"Queue"="Transparent" "RenderType"="Transparent"}
+        Tags
+        {
+            "Queue" = "Transparent"
+            "RenderType" = "Transparent"
+            "RenderPipeline" = "UniversalPipeline"
+            "IgnoreProjector" = "True"
+        }
         LOD 100
 
+        // ---------------- Outline pass ----------------
         Pass
         {
+            Name "Outline"
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+
             Cull Front
+            ZWrite Off
+            Blend SrcAlpha OneMinusSrcAlpha
 
-            CGPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            #include "UnityCG.cginc"
+            HLSLPROGRAM
+            #pragma vertex vertOutline
+            #pragma fragment fragOutline
+            #pragma target 3.0
 
-            struct appdata
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float4 _Color;
+                float4 _EdgeColor;
+                float4 _FoamColor;
+                float4 _OutlineColor;
+                float _WaveSpeed;
+                float _WaveStrength;
+                float _WaveAmount;
+                float _WaveFrequency;
+                float _TextureDistortion;
+                float _CartoonFactor;
+                float _ColorSteps;
+                float _EdgeThreshold;
+                float _OutlineWidth;
+                float _FoamAmount;
+                float _FoamCutoff;
+                float _FoamSpeed;
+                float _FoamNoiseScale;
+                float _FoamSmoothness;
+                float _FoamEdgeSize;
+            CBUFFER_END
+
+            struct AttributesOutline
             {
-                float4 vertex : POSITION;
-                float3 normal : NORMAL;
+                float4 positionOS : POSITION;
+                float3 normalOS   : NORMAL;
             };
 
-            struct v2f
+            struct VaryingsOutline
             {
-                float4 pos : SV_POSITION;
+                float4 positionCS : SV_POSITION;
             };
 
-            float _OutlineWidth;
-            fixed4 _OutlineColor;
-
-            v2f vert(appdata v)
+            VaryingsOutline vertOutline(AttributesOutline v)
             {
-                v2f o;
-                o.pos = UnityObjectToClipPos(v.vertex);
-                float3 norm = normalize(mul((float3x3)UNITY_MATRIX_IT_MV, v.normal));
-                float2 offset = TransformViewToProjection(norm.xy);
-                o.pos.xy += offset * _OutlineWidth * o.pos.z;
+                VaryingsOutline o;
+                float3 expanded = v.positionOS.xyz + normalize(v.normalOS) * _OutlineWidth;
+                o.positionCS = TransformObjectToHClip(expanded);
                 return o;
             }
 
-            fixed4 frag(v2f i) : SV_Target
+            half4 fragOutline(VaryingsOutline i) : SV_Target
             {
                 return _OutlineColor;
             }
-            ENDCG
+            ENDHLSL
         }
 
-        CGPROGRAM
-        #pragma surface surf ToonRamp alpha
-        #pragma target 3.0
-
-        sampler2D _MainTex;
-        sampler2D _CameraDepthTexture;
-        fixed4 _Color, _EdgeColor, _FoamColor;
-        float _WaveSpeed, _WaveStrength, _WaveAmount, _WaveFrequency;
-        float _TextureDistortion, _CartoonFactor, _ColorSteps, _EdgeThreshold;
-        float _FoamAmount, _FoamCutoff, _FoamSpeed, _FoamNoiseScale;
-        float _FoamSmoothness, _FoamEdgeSize;
-
-        struct Input
+        // ---------------- Toon water pass ----------------
+        Pass
         {
-            float2 uv_MainTex;
-            float3 worldPos;
-            float3 viewDir;
-            float4 screenPos;
-        };
+            Name "ToonWaterForward"
+            Tags { "LightMode" = "UniversalForward" }
 
-        // Toon ramp lighting function
-        fixed4 LightingToonRamp(SurfaceOutput s, fixed3 lightDir, fixed atten)
-        {
-            float diff = dot(s.Normal, lightDir);
-            float h = diff * 0.5 + 0.5;
-            float ramp = floor(h * _ColorSteps) / _ColorSteps;
-            ramp = lerp(h, ramp, _CartoonFactor);
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            Cull Back
 
-            fixed4 c;
-            c.rgb = s.Albedo * _LightColor0.rgb * ramp * atten;
-            c.a = s.Alpha;
-            return c;
-        }
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.0
 
-        // Improved pseudo-random function
-        float2 random2(float2 st)
-        {
-            st = float2(dot(st, float2(127.1, 311.7)),
-                        dot(st, float2(269.5, 183.3)));
-            return -1.0 + 2.0 * frac(sin(st) * 43758.5453123);
-        }
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
-        // Smooth noise function
-        float noise(float2 st)
-        {
-            float2 i = floor(st);
-            float2 f = frac(st);
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
 
-            float2 u = f * f * (3.0 - 2.0 * f);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float4 _Color;
+                float4 _EdgeColor;
+                float4 _FoamColor;
+                float4 _OutlineColor;
+                float _WaveSpeed;
+                float _WaveStrength;
+                float _WaveAmount;
+                float _WaveFrequency;
+                float _TextureDistortion;
+                float _CartoonFactor;
+                float _ColorSteps;
+                float _EdgeThreshold;
+                float _OutlineWidth;
+                float _FoamAmount;
+                float _FoamCutoff;
+                float _FoamSpeed;
+                float _FoamNoiseScale;
+                float _FoamSmoothness;
+                float _FoamEdgeSize;
+            CBUFFER_END
 
-            return lerp(lerp(dot(random2(i + float2(0.0, 0.0)), f - float2(0.0, 0.0)),
-                             dot(random2(i + float2(1.0, 0.0)), f - float2(1.0, 0.0)), u.x),
-                        lerp(dot(random2(i + float2(0.0, 1.0)), f - float2(0.0, 1.0)),
-                             dot(random2(i + float2(1.0, 1.0)), f - float2(1.0, 1.0)), u.x), u.y);
-        }
-
-        // Smooth step function for foam
-        float smootherstep(float edge0, float edge1, float x) {
-            x = saturate((x - edge0) / (edge1 - edge0));
-            return x * x * x * (x * (x * 6 - 15) + 10);
-        }
-
-        void surf (Input IN, inout SurfaceOutput o)
-        {
-            float2 uv = IN.uv_MainTex;
-            
-            // Generate smoother wave movement
-            float2 waveOffset = float2(
-                noise(uv * _WaveFrequency + _Time.y * _WaveSpeed),
-                noise(uv * _WaveFrequency * 1.2 + _Time.y * _WaveSpeed * 1.1)
-            ) * _WaveAmount;
-
-            // Apply distortion with control
-            float2 distortedUV = uv + waveOffset * _WaveStrength * _TextureDistortion;
-
-            // Use texture derivatives for better sampling
-            fixed4 c = tex2D(_MainTex, distortedUV, ddx(uv), ddy(uv));
-            
-            // Blend distorted texture with original
-            c = lerp(tex2D(_MainTex, uv), c, _TextureDistortion);
-            
-            // Apply cartoon effect
-            float3 normal = UnpackNormal(tex2D(_MainTex, distortedUV));
-            float edge = 1 - saturate(dot(normalize(IN.viewDir), normal));
-            
-            // Calculate foam
-            float2 foamUV = IN.worldPos.xz * _FoamNoiseScale + _Time.y * _FoamSpeed;
-            float foamNoise = noise(foamUV);
-
-            // Get depth texture
-            float4 screenPos = IN.screenPos;
-            float depth = LinearEyeDepth (SAMPLE_DEPTH_TEXTURE_PROJ(_CameraDepthTexture, UNITY_PROJ_COORD(screenPos)));
-            float foamLine = 1 - saturate(_FoamAmount * (depth - screenPos.w));
-
-            // Create smooth foam transition
-            float foamGradient = smootherstep(_FoamCutoff - _FoamSmoothness, _FoamCutoff + _FoamSmoothness, foamLine + foamNoise);
-            float foam = foamGradient * _FoamEdgeSize;
-
-            fixed3 finalColor;
-            if (edge > _EdgeThreshold)
+            struct Attributes
             {
-                finalColor = lerp(c.rgb * _Color.rgb, _EdgeColor.rgb, _CartoonFactor);
-            }
-            else
+                float4 positionOS : POSITION;
+                float3 normalOS   : NORMAL;
+                float2 uv         : TEXCOORD0;
+            };
+
+            struct Varyings
             {
-                finalColor = c.rgb * _Color.rgb;
+                float4 positionCS : SV_POSITION;
+                float2 uv         : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                float3 normalWS   : TEXCOORD2;
+                float3 viewDirWS  : TEXCOORD3;
+            };
+
+            float2 random2(float2 st)
+            {
+                st = float2(dot(st, float2(127.1, 311.7)),
+                            dot(st, float2(269.5, 183.3)));
+                return -1.0 + 2.0 * frac(sin(st) * 43758.5453123);
             }
 
-            // Blend in foam
-            finalColor = lerp(finalColor, _FoamColor.rgb, foam);
+            float noise(float2 st)
+            {
+                float2 i = floor(st);
+                float2 f = frac(st);
+                float2 u = f * f * (3.0 - 2.0 * f);
 
-            o.Albedo = finalColor;
-            o.Alpha = c.a * _Color.a;
+                return lerp(lerp(dot(random2(i + float2(0.0, 0.0)), f - float2(0.0, 0.0)),
+                                 dot(random2(i + float2(1.0, 0.0)), f - float2(1.0, 0.0)), u.x),
+                            lerp(dot(random2(i + float2(0.0, 1.0)), f - float2(0.0, 1.0)),
+                                 dot(random2(i + float2(1.0, 1.0)), f - float2(1.0, 1.0)), u.x), u.y);
+            }
+
+            float smootherstep(float edge0, float edge1, float x)
+            {
+                x = saturate((x - edge0) / max(1e-5, edge1 - edge0));
+                return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+            }
+
+            Varyings vert(Attributes v)
+            {
+                Varyings o;
+                VertexPositionInputs posInputs = GetVertexPositionInputs(v.positionOS.xyz);
+                VertexNormalInputs normInputs = GetVertexNormalInputs(v.normalOS);
+
+                o.positionCS = posInputs.positionCS;
+                o.positionWS = posInputs.positionWS;
+                o.normalWS = normInputs.normalWS;
+                o.viewDirWS = GetWorldSpaceViewDir(posInputs.positionWS);
+                o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                float2 uv = i.uv;
+
+                float2 waveOffset = float2(
+                    noise(uv * _WaveFrequency + _Time.y * _WaveSpeed),
+                    noise(uv * _WaveFrequency * 1.2 + _Time.y * _WaveSpeed * 1.1)
+                ) * _WaveAmount;
+
+                float2 distortedUV = uv + waveOffset * _WaveStrength * _TextureDistortion;
+                half4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, distortedUV);
+
+                float3 normalWS = normalize(i.normalWS);
+                float3 viewDirWS = normalize(i.viewDirWS);
+
+                // Toon ramp lighting
+                Light mainLight = GetMainLight();
+                float ndl = dot(normalWS, mainLight.direction);
+                float h = ndl * 0.5 + 0.5;
+                float ramp = floor(h * _ColorSteps) / _ColorSteps;
+                ramp = lerp(h, ramp, _CartoonFactor);
+                half3 toonLight = 0.35 + 0.65 * ramp;
+
+                // Fresnel edge
+                float edge = 1.0 - saturate(dot(viewDirWS, normalWS));
+                half3 baseColor = c.rgb * _Color.rgb;
+                baseColor = lerp(baseColor, _EdgeColor.rgb, step(_EdgeThreshold, edge) * _CartoonFactor);
+                half3 finalColor = baseColor * toonLight * mainLight.color;
+
+                // Shoreline foam based on depth difference
+                float2 screenUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                float sceneEye = LinearEyeDepth(SampleSceneDepth(screenUV), _ZBufferParams);
+                float surfaceEye = -TransformWorldToView(i.positionWS).z;
+                float depthDiff = max(0.0, sceneEye - surfaceEye);
+
+                float2 foamUV = i.positionWS.xz * _FoamNoiseScale + _Time.y * _FoamSpeed;
+                float foamNoise = noise(foamUV);
+                float foamLine = 1.0 - saturate(_FoamAmount * depthDiff);
+                float foamGradient = smootherstep(_FoamCutoff - _FoamSmoothness, _FoamCutoff + _FoamSmoothness, foamLine + foamNoise);
+                float foam = foamGradient * _FoamEdgeSize;
+
+                finalColor = lerp(finalColor, _FoamColor.rgb, foam);
+
+                half alpha = saturate(c.a * _Color.a);
+                alpha = saturate(max(alpha, foam * _FoamColor.a));
+
+                return half4(finalColor, alpha);
+            }
+            ENDHLSL
         }
-        ENDCG
     }
-    FallBack "Transparent/VertexLit"
+
+    FallBack "Universal Render Pipeline/Unlit"
 }
