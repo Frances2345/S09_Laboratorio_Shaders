@@ -6581,7 +6581,7 @@ GameObject:
   - component: {fileID: 710338016}
   - component: {fileID: 710338015}
   m_Layer: 0
-  m_Name: Cube (7)
+  m_Name: Suelo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10161,7 +10161,7 @@ GameObject:
   - component: {fileID: 1101658848}
   - component: {fileID: 1101658847}
   m_Layer: 0
-  m_Name: Sphere
+  m_Name: Nube 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14014,7 +14014,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 921b4e33443ab5943afa3c4841e74cae, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -96.6922
+      value: -95.4
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 921b4e33443ab5943afa3c4841e74cae, type: 3}
       propertyPath: m_LocalPosition.y
@@ -14708,8 +14708,12 @@ PrefabInstance:
       value: Freeway Straight 1 (2)
       objectReference: {fileID: 0}
     - target: {fileID: 423198, guid: ad182cc030f80d2418924040efeaaedb, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.9826
+      objectReference: {fileID: 0}
+    - target: {fileID: 423198, guid: ad182cc030f80d2418924040efeaaedb, type: 3}
       propertyPath: m_LocalScale.z
-      value: 27.40462
+      value: 18.130896
       objectReference: {fileID: 0}
     - target: {fileID: 423198, guid: ad182cc030f80d2418924040efeaaedb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15142,7 +15146,7 @@ GameObject:
   - component: {fileID: 1737534275}
   - component: {fileID: 1737534274}
   m_Layer: 0
-  m_Name: Sphere (9)
+  m_Name: Nume 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16548,7 +16552,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 9ccda285cd5f1ce4fa00133b50ba5cbc, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -84.4073
+      value: -82.7
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 9ccda285cd5f1ce4fa00133b50ba5cbc, type: 3}
       propertyPath: m_LocalPosition.y
@@ -16679,7 +16683,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 8b3eca4c34b9e1148a3c4d42a48dd5b8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -74.116005
+      value: -71.8
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 8b3eca4c34b9e1148a3c4d42a48dd5b8, type: 3}
       propertyPath: m_LocalPosition.y
@@ -17518,7 +17522,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: b74c48c2e73e17c418c9394124b75daf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 11.198378
+      value: 2.6876106
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: b74c48c2e73e17c418c9394124b75daf, type: 3}
       propertyPath: m_LocalPosition.x
@@ -17526,11 +17530,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: b74c48c2e73e17c418c9394124b75daf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: b74c48c2e73e17c418c9394124b75daf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -401.9
+      value: -316.7949
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: b74c48c2e73e17c418c9394124b75daf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -17580,7 +17584,7 @@ GameObject:
   - component: {fileID: 1984796001}
   - component: {fileID: 1984796006}
   m_Layer: 0
-  m_Name: Capsule
+  m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18896,6 +18900,12 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 737702156}
+  - {fileID: 136705454}
+  - {fileID: 337152413}
+  - {fileID: 1225677906}
+  - {fileID: 78780359}
+  - {fileID: 1902002983}
+  - {fileID: 1984796005}
   - {fileID: 1263134278}
   - {fileID: 1979446324}
   - {fileID: 495088006}
@@ -18919,17 +18929,11 @@ SceneRoots:
   - {fileID: 945197090}
   - {fileID: 1334214623}
   - {fileID: 1305556135}
-  - {fileID: 136705454}
-  - {fileID: 337152413}
   - {fileID: 679279377}
-  - {fileID: 1984796005}
   - {fileID: 647682872}
   - {fileID: 1819308370}
   - {fileID: 471923872}
   - {fileID: 1230874604}
-  - {fileID: 1225677906}
-  - {fileID: 78780359}
-  - {fileID: 1902002983}
   - {fileID: 1501768836}
   - {fileID: 1081175122}
   - {fileID: 527009881}
@@ -18946,8 +18950,6 @@ SceneRoots:
   - {fileID: 476210429}
   - {fileID: 996090442}
   - {fileID: 1846251273}
-  - {fileID: 1101658850}
-  - {fileID: 1737534277}
   - {fileID: 49124507}
   - {fileID: 213966462}
   - {fileID: 2009737923}
@@ -18956,3 +18958,5 @@ SceneRoots:
   - {fileID: 988291883}
   - {fileID: 2018281316}
   - {fileID: 843671119}
+  - {fileID: 1101658850}
+  - {fileID: 1737534277}
