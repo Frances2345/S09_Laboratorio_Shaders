@@ -26,15 +26,15 @@ Material:
     m_Ints: []
     m_Floats:
     - _Borde: 0.35
-    - _Densidad: 0.52
+    - _Densidad: 0.457
     - _Distorsion: 0.35
     - _Escala: 4
     - _Opacidad: 0.7
-    - _Suavidad: 0.18
+    - _Suavidad: 0.32
     m_Colors:
     - _ColorClaro: {r: 1, g: 1, b: 1, a: 1}
     - _ColorOscuro: {r: 0.66, g: 0.72, b: 0.8, a: 1}
-    - _OffsetUV: {r: 0, g: 0, b: 0, a: 0}
+    - _OffsetUV: {r: 1.55, g: 0, b: 0, a: 0}
     - _Velocidad: {r: 0.025, g: 0.006, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
